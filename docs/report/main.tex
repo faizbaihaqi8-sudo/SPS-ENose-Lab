@@ -1,0 +1,259 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{lmodern,amsmath,amssymb,graphicx,booktabs,tabularx,array,caption,geometry,xcolor,fancyhdr,hyperref}
+\geometry{top=23mm,bottom=22mm,left=24mm,right=24mm}
+\definecolor{navy}{HTML}{17364B}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Pengolahan Sinyal Electronic Nose},pdfauthor={Identitas pada laporan pengumpulan}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}\lhead{\small SPS $\mid$ Teknik Instrumentasi ITS}\rhead{\small NRP pada laporan pengumpulan}\cfoot{\thepage}
+\captionsetup{font=small,labelfont=bf,skip=4pt,hypcap=false}
+\renewcommand{\arraystretch}{1.12}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\fig}[3]{\begin{center}\repoimage[width=#2,keepaspectratio]{#1}\captionof{figure}{#3}\end{center}}
+\newcommand{\twopics}[4]{\begin{center}\begin{minipage}[t]{.48\linewidth}\centering\repoimage[width=\linewidth,height=48mm,keepaspectratio]{#1}\captionof{figure}{#2}\end{minipage}\hfill\begin{minipage}[t]{.48\linewidth}\centering\repoimage[width=\linewidth,height=48mm,keepaspectratio]{#3}\captionof{figure}{#4}\end{minipage}\end{center}}
+\newcommand{\repoimage}[2][]{\IfFileExists{#2}{\includegraphics[#1]{#2}}{\fbox{\parbox[c][24mm][c]{.86\linewidth}{\centering\small Gambar tersedia pada laporan pengumpulan privat; tidak didistribusikan di repository.}}}}
+\begin{document}
+\begin{titlepage}
+\centering
+{\large\bfseries INSTITUT TEKNOLOGI SEPULUH NOPEMBER\par FAKULTAS VOKASI\par DEPARTEMEN TEKNIK INSTRUMENTASI\par}
+\vspace{22mm}
+{\color{navy}\rule{\linewidth}{1.2pt}\par}
+\vspace{8mm}
+{\Large\bfseries LAPORAN AKHIR\par MATA KULIAH SISTEM PENGOLAHAN SINYAL\par}
+\vspace{8mm}
+{\LARGE\bfseries Pengolahan Sinyal Electronic Nose pada Delapan Dataset Instrumentasi\par}
+\vspace{5mm}
+{\large Kombinasi Sinyal, Konvolusi, DFT/FFT, Filter Digital, Ekstraksi Fitur, dan Implementasi GUI\par}
+\vspace{8mm}
+{\color{navy}\rule{\linewidth}{1.2pt}\par}
+\vfill
+\begin{tabular}{ll}
+Nama & Identitas pada laporan pengumpulan\\
+NRP & NRP pada laporan pengumpulan\\
+Program studi & Sarjana Terapan Teknik Instrumentasi\\
+Dosen pengampu & Ahmad Radhy, S.Si., M.Si.\\
+\end{tabular}
+\vfill
+{\large Surabaya\\2026\par}
+\end{titlepage}
+\setcounter{page}{1}
+\section{Pendahuluan}
+\textit{Catatan versi repository: identitas mahasiswa dan gambar yang memuat data per rekaman atau screenshot pribadi tidak disertakan. Versi ini bukan pengganti laporan pengumpulan lengkap.}
+\subsection*{Abstrak}
+Pengolahan sinyal pada sistem \textit{electronic nose} (e-nose) diperlukan untuk memahami respons sensor, mengendalikan fluktuasi pengukuran, dan mengekstraksi informasi yang relevan. Laporan ini mengevaluasi delapan kelompok dataset dengan alur audit, standardisasi, eksplorasi, kombinasi sinyal, konvolusi, analisis Fourier, filter digital, ekstraksi fitur, dan integrasi perangkat lunak. Sebanyak 1.682 rekaman dengan 870.408 baris atau langkah pengukuran berhasil distandardisasi tanpa mengubah nilai asli. Kombinasi dan konvolusi menghasilkan keluaran valid pada masing-masing 1.670 rekaman; analisis spektral berpasangan memenuhi kriteria pada 1.500 rekaman. Perbandingan lima filter memiliki dukungan bersama pada 1.549 rekaman. Evaluasi prediktif dilakukan pada tujuh kelompok, sedangkan Polymer dianalisis secara deskriptif karena label siklus belum terverifikasi. Pada contoh Beef MQ135, moving average 21 sampel menghasilkan roughness ratio 0,092116 dan perubahan RMS 0,22993. Implementasi Python berhasil didemonstrasikan melalui GUI browser dan desktop Qt/QML di Windows. Kompilasi Rust belum berhasil akibat linker MSVC tidak tersedia. Hasil menunjukkan bahwa penghalusan dan penurunan daya pita atas tidak selalu meningkatkan performa model. 
+
+\textbf{Kata kunci:} e-nose, konvolusi, FFT, FIR, IIR, ekstraksi fitur, validasi.
+\subsection{Latar belakang dan tujuan}
+Respons larik sensor dapat memuat transien, perubahan lambat, variasi cepat, kuantisasi, pencilan, serta ketidakteraturan waktu akuisisi. Modul SPS menekankan penurunan persamaan, implementasi algoritma, serta pengujian numerik dan interpretasi fisik \cite{slide,modul}. Oleh karena itu, tujuan pekerjaan ini adalah (1) membangun representasi data yang konsisten; (2) menerapkan operasi kombinasi, konvolusi, dan transformasi Fourier; (3) membandingkan filter berdasarkan perubahan bentuk dan delay; (4) mengevaluasi fitur untuk klasifikasi dan regresi; serta (5) menyediakan perangkat lunak untuk eksplorasi hasil.
+\subsection{Ruang lingkup dan alur kerja}
+Penugasan mengolah seluruh delapan dataset yang tersedia. Penerapan metode mengacu pada Bab 2--7 modul lanjutan, tetapi bukan penyelesaian penuh seluruh paket P1--P8. Alur kerja dibagi menjadi sembilan tahap komputasi dan implementasi, kemudian penyusunan laporan ini.
+\begin{center}\small\setlength{\fboxsep}{5pt}
+\fbox{Audit dan loader} $\longrightarrow$ \fbox{EDA} $\longrightarrow$ \fbox{Kombinasi dan konvolusi}\\[6pt]
+$\downarrow$\\[3pt]
+\fbox{DFT/FFT dan filter} $\longrightarrow$ \fbox{Fitur dan validasi} $\longrightarrow$ \fbox{GUI}
+\end{center}
+Kriteria keberhasilan dibedakan antara uji algoritma dengan jawaban diketahui, keterbacaan data, evaluasi prediksi, dan verifikasi aplikasi. Keberhasilan pada satu kriteria tidak otomatis membuktikan keberhasilan kriteria lain.
+\clearpage
+\section{Dataset dan audit kualitas}
+Arsip \texttt{Datasets.zip} \cite{data} berisi 1.371 entri, termasuk metadata dan folder. Loader khusus setiap format CSV, XLSX, HDF5, dan TXT membentuk rekaman numerik \texttt{NPZ}, dengan matriks sensor, sumbu, nama kanal, label atau target, serta metadata sumber. Sebanyak 30.336.283 nilai sensor tercatat. Seluruh 1.682 rekaman lulus validasi simpan--baca ulang; ini bukan pengujian akurasi fisik sensor.
+\begin{center}\small
+\captionof{table}{Inventaris hasil standardisasi dan basis analisis.}\label{tab:data}
+\begin{tabularx}{\linewidth}{@{}lrrY@{}}\toprule
+Dataset & Rekaman & Baris/step & Sumbu dan metadata\\\midrule
+Beef & 12 & 26.640 & Waktu; 60 s/sampel\\
+Pork & 420 & 32.400 & Indeks; $f_s$ belum pasti\\
+NH$_3$/H$_2$ & 35 & 52.535 & Indeks; $f_s$ tidak terdokumentasi\\
+Mixed Explosives & 420 & 126.000 & Waktu; 1 s nominal\\
+Polymer & 1 & 3.800 & Waktu; 30 s nominal\\
+Staircase & 99 & 1.485 & Tegangan; 0,2 V/step\\
+Calibration & 419 & 609.374 & Timestamp; segmen 1 s\\
+Fruit & 276 & 18.174 & Timestamp tidak seragam\\\midrule
+Total & 1.682 & 870.408 & Delapan kelompok\\\bottomrule
+\end{tabularx}
+\end{center}
+\subsection{Audit dan eksplorasi data}
+Data Pork terdiri dari 300 rekaman 60 baris dan 120 rekaman 120 baris; 61,67\% pasangan berurutan pada kanal MQ bernilai sama pada audit EDA. Pada Calibration terdapat 335 interval nonpositif dan 107.418 nilai gas di bawah $-1000$; ambang tersebut dipakai sebagai penanda kandidat data tidak valid, bukan bukti pasti dropout. Sebanyak 419 berkas terurai dibanding 418 rekaman yang disebut modul. Fruit memiliki 620 label kosong. Data asli tetap disimpan; pemrosesan dilakukan per rekaman dan per segmen valid, tidak menghubungkan sesi atau gap secara sembarangan.
+\twopics{figures/raw_beef.png}{Respons asli kanal Beef.}{figures/anomaly_calibration.png}{Contoh nilai kandidat tidak valid Calibration.}
+Korelasi antarkanal dihitung pada rekaman yang sama. EDA menghasilkan 30.543 statistik kanal--rekaman dan 26 grafik. Perubahan lambat pada Beef tidak langsung diasumsikan sebagai derau; pada Fruit tidak diasumsikan laju sampling temporal tetap. Dasar audit ini menentukan kelayakan pemilihan filter dan interpretasi frekuensi \cite{slide,modul}.
+\clearpage
+\section{Kombinasi sinyal}
+Untuk membandingkan bentuk dua kanal dengan skala berbeda, standardisasi sampel menggunakan
+\begin{equation} z_i[n]=\frac{x_i[n]-\bar{x}_i}{s_i},\qquad s_i^2=\frac{1}{N-1}\sum_{n=0}^{N-1}(x_i[n]-\bar{x}_i)^2.\end{equation}
+Operasi yang diimplementasikan adalah $z_1+z_2$, $z_1-z_2$, dan $z_1z_2$. Dengan korelasi sampel $\rho$, diperoleh identitas $\mathrm{Var}((z_1+z_2)/2)=(1+\rho)/2$ dan $\mathrm{Var}(z_1-z_2)=2(1-\rho)$. Hasil tidak berdimensi dan bukan konsentrasi gas. Pada Fruit, kanal gas tunggal dibandingkan dengan sampel sebelumnya hanya pada pasangan yang memenuhi syarat.
+\begin{center}\small
+\captionof{table}{Ringkasan kombinasi per kelompok analisis.}
+\begin{tabular}{@{}llrr@{}}\toprule
+Dataset & Pasangan & Valid/total & Median $\rho$\\\midrule
+Beef & MQ135--MQ136 & 12/12 & 0,8540\\
+Pork & MQ2--MQ4 & 419/420 & 0,5213\\
+NH$_3$/H$_2$ & Feature 8--9 & 35/35 & 0,9991\\
+Mixed & MOX1--MOX2 & 420/420 & 0,6654\\
+Polymer & IDA1 S1--S2 & 1/1 & 0,8957\\
+Staircase & MOS1--MOS2 & 99/99 & 0,9928\\
+Calibration & G01--G02 & 419/419 & 0,7519\\
+Fruit NIR & NIR1--NIR2 & 58/69 & 0,9072\\
+Fruit gas & Sampel berurutan & 207/207 & 0,8873\\\bottomrule
+\end{tabular}
+\end{center}
+Pada kondisi NH$_3$/H$_2$ (75,75), korelasi sebesar 0,998608, varians rata-rata Z sebesar 0,999304, dan varians selisih 0,002783 sesuai referensi slide 33 \cite{slide}. Korelasi tinggi menunjukkan kemiripan bentuk, tidak membuktikan selektivitas atau pengurangan noise independen. Dua rekaman kanal konstan dan sepuluh rekaman dengan pasangan tidak cukup dikecualikan. Untuk validasi sintetis, perkalian dua sinusoid 35 dan 110 Hz menghasilkan komponen 75 dan 145 Hz masing-masing beramplitudo 0,5, sesuai identitas trigonometri. Galat maksimum identitas varians adalah $1,29\times10^{-14}$.
+\twopics{figures/combination_nh3_h2.png}{Kombinasi dua fitur NH$_3$/H$_2$.}{figures/synthetic_mixing.png}{Validasi sintetis perkalian sinusoid.}
+\clearpage
+\section{Konvolusi dan penghalusan}
+Pada sistem linear invarian waktu, respons $h[n]$ terhadap impuls satuan mendefinisikan keluaran. Dekomposisi $x[n]=\sum_m x[m]\delta[n-m]$ dan sifat linearitas serta invariansi waktu menghasilkan
+\begin{equation}y[n]=(x*h)[n]=\sum_m x[m]h[n-m].\end{equation}
+Untuk panjang $N$ dan $M$, konvolusi penuh memiliki $N+M-1$ sampel. Contoh $x=[1,2,3]$ dan $h=[1,-1,2]$ menghasilkan $y=[1,1,3,1,6]$ (sama dengan contoh slide 52). Tiga kernel diuji: moving average $h[k]=1/M$, Gaussian ternormalisasi $h[k]\propto \exp(-k^2/(2\sigma^2))$, dan Savitzky--Golay (SG) orde 2 berbasis regresi polinomial lokal. Filter centered hanya dievaluasi pada interior yang valid.
+\begin{equation} R_r=\frac{\operatorname{std}(\Delta y)}{\operatorname{std}(\Delta x)},\qquad E_{\mathrm{RMS}}=\sqrt{\frac{1}{N_v}\sum_{n\in V}(y[n]-x[n])^2}.\end{equation}
+\begin{center}\small
+\captionof{table}{Median roughness ratio tiga kernel (satu kanal representatif).}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Dataset & $M$ & MA & Gaussian & SG\\\midrule
+Beef & 21 & 0,0905 & 0,1200 & 0,1535\\
+Pork & 5 & 0,2765 & 0,4073 & 0,5362\\
+NH$_3$/H$_2$ & 21 & 0,8658 & 0,9351 & 0,9738\\
+Mixed & 9 & 0,9302 & 0,9570 & 0,9713\\
+Polymer & 9 & 0,5469 & 0,6632 & 0,7335\\
+Staircase & 5 & 0,7474 & 0,8913 & 0,9748\\
+Calibration & 11 & 0,3700 & 0,3831 & 0,4154\\
+Fruit NIR & 5 & 0,2333 & 0,3710 & 0,5142\\
+Fruit gas & 5 & 0,7942 & 0,6881 & 0,7008\\\bottomrule
+\end{tabular}
+\end{center}
+\twopics{figures/convolution_beef.png}{MA, Gaussian, dan SG pada Beef.}{figures/ma_tradeoff.png}{Trade-off ukuran kernel.}
+Contoh Beef MQ135: $M=5,21,101$ memberi $R_r=0,2656;\ 0,0921;\ 0,0274$ dan perubahan RMS 0,1693; 0,2299; 0,3395. Untuk implementasi kausal, delay $(M-1)T_s/2$ berturut-turut 2, 10, dan 50 menit. Jadi penurunan roughness dibayar dengan perubahan bentuk dan keterlambatan. Sebanyak 12 rekaman NIR tidak mempunyai jendela valid; 19 rekaman lainnya mempunyai keluaran tetapi rasio roughness tidak terdefinisi.
+\clearpage
+\section{Analisis domain frekuensi}
+Transformasi DFT dan inversnya didefinisikan oleh
+\begin{equation} X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N},\qquad x[n]=\frac{1}{N}\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N}.\end{equation}
+FFT radix-2 mengurangi kompleksitas dari $O(N^2)$ menjadi $O(N\log N)$ pada panjang pangkat dua. DFT empat titik $[1,0,-1,0]$ menghasilkan $[0,2,0,2]$; energi Parseval di kedua domain sama dengan 2. Galat relatif maksimum FFT terhadap NumPy, rekonstruksi IFFT, dan Parseval berturut-turut $8,40\times10^{-16}$, $7,22\times10^{-16}$, dan $5,84\times10^{-16}$. Penggunaan Hann, Hamming, Blackman, dan rectangular diuji pada sinyal sintetis. Jarak grid $f_s/N_{\mathrm{FFT}}$ dapat diperkecil dengan padding, tetapi durasi rekaman dan resolusi fisik tidak bertambah. Normalisasi amplitudo menggunakan coherent gain; DC dan Nyquist tidak digandakan.
+\begin{center}\small
+\captionof{table}{Kelayakan spektrum berpasangan dan median rasio PSD pita atas setelah MA.}
+\begin{tabular}{@{}lrrl@{}}\toprule
+Dataset & Valid/total & Rasio PSD & Basis\\\midrule
+Beef & 12/12 & 0,00154 & Hz\\
+Pork & 420/420 & 0,03167 & cycles/sample\\
+NH$_3$/H$_2$ & 35/35 & 0,00356 & cycles/sample\\
+Mixed & 420/420 & 0,00972 & Hz\\
+Polymer & 1/1 & 0,01094 & Hz\\
+Staircase & 99/99 & 0,08272 & cycles/V\\
+Calibration & 419/419 & 0,00490 & Hz (segmen valid)\\
+Fruit NIR & 34/69 & 0,03840 & cycles/sample\\
+Fruit gas & 60/207 & 0,04213 & cycles/sample\\\bottomrule
+\end{tabular}
+\end{center}
+\twopics{figures/spectrum_beef.png}{Spektrum Beef pada 2.200 sampel selaras.}{figures/polymer_stft.png}{STFT Polymer: Hann 128 dan overlap 87,5\%.}
+Welch PSD dihitung pada segmen terpanjang yang valid (maksimum jendela 128 sampel); pita atas didefinisikan pada seperempat hingga setengah laju sumbu. STFT Polymer mempunyai durasi jendela 64 menit dan hop 8 menit. Sebanyak 182 rekaman Fruit tidak memenuhi ambang delapan sampel; spektrum Fruit yang lolos hanya deskriptif terhadap indeks, bukan FFT temporal global. Tidak ada klaim peningkatan SNR tanpa acuan sinyal bersih.
+\clearpage
+\section{Perancangan filter digital}
+Persamaan beda umum dengan $a_0=1$ adalah
+\begin{equation}y[n]=\sum_{k=0}^{Q}b_kx[n-k]-\sum_{k=1}^{P}a_ky[n-k].\end{equation}
+FIR dibentuk dari sinc berjendela Hamming, dengan high-pass dan band-stop melalui inversi spektral. Butterworth IIR dirancang melalui transformasi bilinear dan diimplementasikan dengan direct form II transposed/second-order sections. Untuk orde satu dan cutoff $f_c=0,05$ cycles/sample, $K=\tan(\pi f_c)$, $b_0=b_1=K/(1+K)$, $a_1=(K-1)/(K+1)$; sehingga $b=[0,136729;0,136729]$ dan $a=[1;-0,726543]$. Koefisien sesuai SciPy. Median dan Hampel (median absolute deviation) digunakan sebagai pembanding non-linear; tidak diberikan respons frekuensi LTI pada kedua metode tersebut.
+\begin{center}\small
+\captionof{table}{Median roughness pada dukungan bersama lima metode.}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Dataset & FIR & IIR kausal & IIR zero-phase & Median & Hampel\\\midrule
+Beef & 0,1251 & 0,1508 & 0,1203 & 0,3768 & 0,7624\\
+Pork & 0,2898 & 0,3571 & 0,2828 & 0,6817 & 0,7446\\
+NH$_3$/H$_2$ & 0,9422 & 0,9679 & 0,9582 & 0,9999 & 1,0000\\
+Mixed & 0,9441 & 0,9795 & 0,9192 & 0,9954 & 0,9998\\
+Polymer & 0,5081 & 0,5577 & 0,5074 & 0,9233 & 0,9929\\
+Staircase & 0,9117 & 1,0562 & 0,9410 & 0,9649 & 1,0000\\
+Calibration & 0,3791 & 0,3829 & 0,3700 & 0,4730 & 0,8242\\
+Fruit NIR & 0,4066 & 0,3383 & 0,2330 & 0,3767 & 0,8660\\
+Fruit gas & 0,4285 & 0,4509 & 0,3652 & 0,5098 & 0,7159\\\bottomrule
+\end{tabular}
+\end{center}
+\twopics{figures/frequency_response.png}{Magnitudo, fasa dan group delay.}{figures/polymer_bandpass.png}{Respons FIR band-pass Polymer.}
+Dari 1.549 rekaman dengan dukungan komparatif, zero-phase memiliki median roughness terendah pada tujuh kelompok, tetapi menggunakan sampel masa depan sehingga bukan filter real-time. Untuk Polymer, FIR Hamming 361 tap dengan cutoff nominal 1--2 cycles/h mencapai $-40,46$ dB pada 0,5 cycles/h, dengan delay kausal 90 menit; spesifikasi seluruh pita belum diverifikasi. Hampel menandai 55.703 pusat jendela kandidat pencilan, bukan gangguan yang terverifikasi. Parameter dipilih untuk demonstrasi dan belum dioptimasi. Cutoff low-pass ternormalisasi adalah 0,05 cycles/sample untuk Beef, NH$_3$/H$_2$, Polymer dan Calibration; 0,15 untuk Pork/Fruit; 0,20 untuk Staircase; dan 0,03 untuk Mixed.
+\clearpage
+\section{Ekstraksi fitur dan evaluasi model}
+Fitur waktu per kanal meliputi mean, maksimum/minimum terhadap rerata 10\% awal, integral trapesium terhadap indeks, serta beda-sampel maksimum. Deskriptor Fourier menggunakan $|X[k]|/N$ pada bin nonnegatif tanpa penggandaan (Pork 16, Mixed 32 bin/kanal). Variasi processed menggunakan SG orde 2 atau agregasi median per objek-hari pada Fruit. Model k-NN ($k=5$), LDA dengan shrinkage otomatis, dan Ridge ($\alpha=1$) memakai imputasi median dan standardisasi dalam setiap lipatan pelatihan. PCA dipakai secara deskriptif, bukan pembuktian generalisasi.
+\begin{center}\small
+\captionof{table}{Akurasi klasifikasi raw/processed (\%); skema validasi berbeda.}
+\begin{tabularx}{\linewidth}{@{}lYrrrr@{}}\toprule
+Dataset & Validasi ($n$) & k-NN raw & proc. & LDA raw & proc.\\\midrule
+Beef & Leave-one-cut-out (888) &66,22&69,37&75,56&75,34\\
+Pork & 5-fold (420) &83,57&84,05&87,86&87,38\\
+Mixed & 5-fold eksploratif (420) &62,38&66,19&56,19&55,00\\
+Staircase & 5-fold (99) &91,92&87,88&98,99&100,00\\
+Fruit & GroupKFold (673) &84,10&87,07&80,09&79,49\\
+Calibration & Desember 5-fold (164)&79,88&81,71&98,78&98,17\\\bottomrule
+\end{tabularx}
+\end{center}
+Beef memakai 30 sampel nonoverlap dan label mayoritas. Fruit memisahkan objek antar-lipatan; dari 872 kandidat objek-hari, 673 valid (183 label ambigu/kosong; 16 sensor kurang). Fusi berbasis tanggal UTC tidak menyiratkan akuisisi simultan. Pork dan Staircase belum memiliki grup sumber terverifikasi; Mixed augmented berisiko kebocoran, sehingga metriknya hanya eksplorasi internal. Pork DFT k-NN processed (59,05\%) lebih rendah dari fitur waktu (84,05\%).
+\twopics{figures/comparison_knn.png}{Perbandingan akurasi k-NN.}{figures/nh3_regression.png}{Prediksi NH$_3$/H$_2$, leave-one-mixture-out.}
+Regresi 35 kondisi NH$_3$/H$_2$ menghasilkan $R^2$ raw/processed 0,9657 menjadi 0,9658 (Gas A) dan 0,9883 menjadi 0,9884 (Gas B); RMSE processed 18,5316 dan 10,8582 dalam satuan file, bukan ppm. Pada Calibration, LDA lintas batch Desember--April (149 latih, 140 uji, 10 kelas bersama) turun menjadi 17,14\% raw dan 19,29\% processed; SG belum membuktikan koreksi drift. Polymer hanya memiliki 47 kandidat blok siklus (80 sampel) dengan label belum terverifikasi. Karena itu tidak dihitung akurasi atau regresi Polymer. Sebagai ukuran variasi lipatan, simpangan baku akurasi k-NN processed pada Beef adalah 4,69 poin persentase dan Fruit 5,96 poin; balanced accuracy masing-masing 50,08\% dan 83,20\%. Simpangan baku ini bukan interval kepercayaan.
+\clearpage
+\section{Implementasi dan verifikasi perangkat lunak}
+Aplikasi E-Nose Signal Processing Lab menggunakan katalog NPZ, backend Python (NumPy/SciPy), server lokal HTML/JavaScript, serta frontend desktop PySide6/Qt Quick. Pengguna memilih dataset, rekaman, kanal, filter, parameter, dan window spektral. Output mencakup sinyal mentah/hasil, spektrum berpasangan, respons filter linear, RMS, mean, peak, roughness, serta metrik model yang tersimpan dari Tahap 8 (bukan prediksi langsung). Rust CLI bridge disiapkan untuk konvolusi dan FFT; desain kernel, segmentasi dan plotting tetap di Python. Arsitektur ini bukan integrasi PyO3/cxx-qt penuh seperti modul.
+\begin{center}\small
+\captionof{table}{Hasil pengujian dari log referensi dan verifikasi Windows.}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Tahap & Hasil\\\midrule
+Loader & 12 lulus; di laptop 12 lulus dalam 5,91 s\\
+EDA / kombinasi / konvolusi & 8 / 14 / 22 lulus\\
+Spektrum / filter / fitur & 24 / 24 / 16 lulus\\
+Integrasi GUI Python & 24 lulus, 1 dilewati (Rust); harness browser 8/8\\
+GUI Windows & Browser dan Qt/QML berhasil menampilkan Beef MQ135, MA21\\
+Rust Windows & \texttt{cargo test} gagal: \texttt{link.exe not found}; kesetaraan belum teruji\\\bottomrule
+\end{tabularx}
+\end{center}
+\twopics{evidence/T09_01_GUI_Python.png}{Browser GUI pada laptop (dokumentasi eksekusi asli).}{evidence/T09_02_GUI_Desktop.png}{Qt/QML pada laptop (dokumentasi eksekusi asli).}
+Pada kedua antarmuka, konfigurasi Beef 1.Inside-Outside, MQ135, MA21, tanpa baseline correction, Hann menghasilkan 2.200 sampel valid, RMS change 0,22993, roughness 0,092116, filtered mean 13,288 dan filtered RMS 13,328. Kesesuaian ini membuktikan konsistensi keluaran pada kasus tersebut; bukan validasi semua konfigurasi atau mesin Rust.
+\subsection{Reproduksi}
+Dari folder \texttt{SPS-ENose-Lab/SPS\_Tahap\_09}, jalankan pada PowerShell (setelah instalasi requirements):
+\begin{verbatim}
+$data = (Resolve-Path '..\SPS_Tahap_02\output').Path
+.\.venv\Scripts\python.exe server.py "$data"
+\end{verbatim}
+Buka \url{http://127.0.0.1:8765}. Untuk desktop, gunakan \texttt{qt\_app.py} dengan path yang sama setelah instalasi \texttt{requirements-qt.txt}. Lampiran menyertakan bukti eksekusi dan kegagalan linker agar status pengujian dapat diperiksa.
+\clearpage
+\section{Pembahasan, keterbatasan, dan kesimpulan}
+\subsection{Pembahasan integratif}
+Semua delapan dataset memperoleh audit, operasi sinyal, dan setidaknya sebagian pengolahan konvolusi/spektrum/filter sesuai kelayakan rekaman. Data yang halus dapat mempermudah visualisasi tetapi tidak selalu mempertahankan transien atau memperbaiki prediksi. Bukti terlihat pada Beef: k-NN naik 3,15 poin persentase, sedangkan LDA turun 0,23 poin. Fruit membaik pada k-NN setelah agregasi median, tetapi itu bukan bukti bahwa filter temporal meningkatkan klasifikasi. Performa Calibration lintas batch jauh di bawah evaluasi dalam batch; pemilihan validasi lebih menentukan makna hasil daripada sekadar nilai akurasi tinggi.
+\subsection{Batas pemenuhan paket proyek modul}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Paket & Pekerjaan yang belum terpenuhi atau belum terverifikasi\\\midrule
+P1 Beef & Selisih waktu transisi terhadap TVC belum dievaluasi.\\
+P2 Pork & Eksperimen dither sintetis dan pemetaan komposisi fisik belum dilakukan.\\
+P3 Mixed & Kompensasi dinamik dan evaluasi terhadap durasi belum dilakukan; grup augmentasi tidak diketahui.\\
+P4 Polymer & Segmentasi otomatis SG/korelasi silang dan label siklus belum terverifikasi; klasifikasi/regresi belum dilakukan.\\
+P5 Staircase & Perbandingan prediktif fitur turunan, DFT tegangan dan fitur mentah belum lengkap.\\
+P6 Calibration & Koreksi lintas-batch berbasis gas acuan belum diuji.\\
+P7 NH$_3$/H$_2$ & Uji robustness dengan noise/drift sintetis dan analisis ketidakpastian belum lengkap.\\
+P8 Fruit & Interpolasi dan penyelarasan sesi temporal belum dilakukan; fusi saat ini agregasi objek-hari.\\\bottomrule
+\end{tabularx}
+\end{center}
+Rust masih parsial dan belum berhasil dikompilasi; tidak ada klaim kesetaraan lintas bahasa, benchmark Rust, atau operasi real-time. Lisensi dataset dan modul perlu diperiksa sebelum publikasi. Kode, komputasi, grafik, dan laporan disusun dengan bantuan AI; tangkapan layar Windows berasal dari eksekusi yang dikirim pengguna.
+\subsection{Kesimpulan}
+Standardisasi 1.682 rekaman berhasil. Konvolusi dan FFT konsisten dengan contoh modul dan pustaka referensi. Pemilihan filter harus mempertimbangkan delay, perubahan amplitudo, satuan sumbu, dan kegunaan fitur. Evaluasi prediksi tujuh kelompok bersifat eksploratif; Polymer belum dievaluasi prediktif. GUI Python terverifikasi pada browser dan desktop Windows; pengujian Rust masih tertunda.
+{\footnotesize\setlength{\parskip}{0pt}\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{slide} A. Radhy, \textit{Sistem Pengolahan Sinyal: Kombinasi Sinyal, Konvolusi, dan DFT}. Modul SPS, Departemen Teknik Instrumentasi, Fakultas Vokasi, ITS, 2026, 160 slide.
+\bibitem{modul} A. Radhy, \textit{Pengolahan Sinyal Electronic Nose: Konvolusi, DFT, dan Filter Digital Lanjut dengan Python, Rust, dan Qt}. Edisi 1, ITS, November 2026.
+\bibitem{data} Arsip \texttt{Datasets.zip}, delapan kelompok dataset e-nose yang disediakan sebagai bahan tugas SPS. Dokumentasi sumber dan batas metadata diperiksa dalam Tahap 1--2.
+\end{thebibliography}}
+\clearpage
+\appendix
+\section{Dokumentasi standardisasi di Windows}
+\fig{evidence/T02_01_Folder.png}{.96\linewidth}{Struktur proyek dan source code loader pada VS Code.}
+\fig{evidence/T02_00_Environment.png}{.96\linewidth}{Verifikasi dependensi Python pada virtual environment.}
+\clearpage
+\section{Dokumentasi eksekusi dan pengujian}
+\fig{evidence/T02_02_Loader.png}{.98\linewidth}{Eksekusi loader: 1.682 rekaman, validasi simpan--baca ulang PASS.}
+\fig{evidence/T02_03_Test.png}{.98\linewidth}{Pengujian ulang setelah perbaikan path: 12 passed in 5.91s.}
+\fig{evidence/T02_04_Record.png}{.96\linewidth}{Tampilan CSV hasil standardisasi dan keluaran pengujian.}
+\clearpage
+\section{Dokumentasi GUI dan status Rust}
+\fig{evidence/T09_01_GUI_Python.png}{.98\linewidth}{Tampilan browser GUI pada Windows, Beef MQ135 MA21.}
+\fig{evidence/T09_02_GUI_Desktop.png}{.98\linewidth}{Tampilan aplikasi desktop Qt/QML pada Windows.}
+\clearpage
+\section{Kendala kompilasi dan bukti tambahan}
+\fig{evidence/T09_03_Rust_Linker.png}{.98\linewidth}{Kegagalan kompilasi Rust pada Windows akibat linker MSVC \texttt{link.exe} tidak tersedia.}
+\twopics{figures/pca_polymer.png}{PCA deskriptif kandidat siklus Polymer tanpa label terverifikasi.}{figures/pca_calibration_batch.png}{PCA deskriptif Calibration menurut batch.}
+\subsection*{Jejak hasil numerik}
+Folder \texttt{results/} pada proyek LaTeX memuat salinan CSV, JSON, dan log pengujian yang mendasari tabel dalam laporan. Prefix \texttt{T01}--\texttt{T09} menunjukkan tahap asal. Source code pengolahan lengkap berada pada paket proyek SPS-ENose-Lab Tahap 1--9; kode LaTeX ini tidak menjalankan kembali algoritma DSP. Untuk penelusuran, hash SHA-256 arsip data asli adalah:\\
+{\ttfamily\footnotesize 14804d048b5fbc9b41138066c3481f290\\0649f554e69eb8d6b0d07a75d10b963}
+\end{document}

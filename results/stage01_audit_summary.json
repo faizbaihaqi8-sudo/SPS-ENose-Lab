@@ -1,0 +1,550 @@
+{
+  "archive": {
+    "entries": 1371,
+    "bytes": 145612928,
+    "sha256": "14804d048b5fbc9b41138066c3481f2900649f554e69eb8d6b0d07a75d10b963"
+  },
+  "environment": {
+    "python": "3.13.5",
+    "pandas": "2.2.3",
+    "numpy": "2.3.5",
+    "h5py": "3.15.1"
+  },
+  "datasets": {
+    "beef": {
+      "columns": [
+        "Minute",
+        "TVC",
+        "Label",
+        "MQ135",
+        "MQ136",
+        "MQ137",
+        "MQ138",
+        "MQ2",
+        "MQ3",
+        "MQ4",
+        "MQ5",
+        "MQ6",
+        "MQ8",
+        "MQ9"
+      ],
+      "sampling_minutes": {
+        "1.Inside-Outside": [
+          1
+        ],
+        "2.Round": [
+          1
+        ],
+        "3.Top_Sirloin": [
+          1
+        ],
+        "4.Tenderloin": [
+          1
+        ],
+        "5.Flap_meat": [
+          1
+        ],
+        "6.Striploin": [
+          1
+        ],
+        "7.Rib_eye": [
+          1
+        ],
+        "8.Skirt_meat": [
+          1
+        ],
+        "9.Brisket": [
+          1
+        ],
+        "10.Clod_Chuck": [
+          1
+        ],
+        "11.Shin": [
+          1
+        ],
+        "12.Fat": [
+          1
+        ]
+      },
+      "recordings": 12,
+      "samples_total": 26640,
+      "sample_lengths": {
+        "2220": 12
+      },
+      "channel_counts": {
+        "11": 12
+      },
+      "nonfinite_sensor_values": 0
+    },
+    "pork": {
+      "file_count": 420,
+      "excluded_macos_csv": 420,
+      "recordings": 420,
+      "samples_total": 32400,
+      "sample_lengths": {
+        "60": 300,
+        "120": 120
+      },
+      "channel_counts": {
+        "10": 420
+      },
+      "nonfinite_sensor_values": 0
+    },
+    "nh3_h2": {
+      "rows": 52535,
+      "columns": [
+        "feature 1",
+        "feature 2",
+        "feature 3",
+        "feature 4",
+        "feature 5",
+        "feature 6",
+        "feature 7",
+        "feature 8",
+        "feature 9",
+        "feature 10",
+        "Gas A",
+        "Gas B",
+        "Label"
+      ],
+      "condition_labels": 35,
+      "recordings": 35,
+      "samples_total": 52535,
+      "sample_lengths": {
+        "1501": 35
+      },
+      "channel_counts": {
+        "10": 35
+      },
+      "nonfinite_sensor_values": 0
+    },
+    "mixed_explosives": {
+      "raw_shape": [
+        420,
+        7,
+        300
+      ],
+      "labels": {
+        "No_explosives": 177,
+        "Explosives": 243
+      },
+      "augmented_filename": "sensors_data_augmented.h5",
+      "recordings": 420,
+      "samples_total": 126000,
+      "sample_lengths": {
+        "300": 420
+      },
+      "channel_counts": {
+        "7": 420
+      },
+      "nonfinite_sensor_values": 0
+    },
+    "polymer": {
+      "raw_shape": [
+        3800,
+        56
+      ],
+      "channels": [
+        [
+          "IDA #1",
+          "Sensor 1"
+        ],
+        [
+          "IDA #1",
+          "Sensor 2"
+        ],
+        [
+          "IDA #1",
+          "Sensor 3"
+        ],
+        [
+          "IDA #1",
+          "Sensor 4"
+        ],
+        [
+          "IDA #1",
+          "Sensor 5"
+        ],
+        [
+          "IDA #1",
+          "Sensor 6"
+        ],
+        [
+          "IDA #1",
+          "Sensor 7"
+        ],
+        [
+          "IDA #2",
+          "Sensor 1"
+        ],
+        [
+          "IDA #2",
+          "Sensor 2"
+        ],
+        [
+          "IDA #2",
+          "Sensor 3"
+        ],
+        [
+          "IDA #2",
+          "Sensor 4"
+        ],
+        [
+          "IDA #2",
+          "Sensor 5"
+        ],
+        [
+          "IDA #2",
+          "Sensor 6"
+        ],
+        [
+          "IDA #2",
+          "Sensor 7"
+        ],
+        [
+          "IDA #3",
+          "Sensor 1"
+        ],
+        [
+          "IDA #3",
+          "Sensor 2"
+        ],
+        [
+          "IDA #3",
+          "Sensor 3"
+        ],
+        [
+          "IDA #3",
+          "Sensor 4"
+        ],
+        [
+          "IDA #3",
+          "Sensor 5"
+        ],
+        [
+          "IDA #3",
+          "Sensor 6"
+        ],
+        [
+          "IDA #3",
+          "Sensor 7"
+        ],
+        [
+          "IDA #4",
+          "Sensor 1"
+        ],
+        [
+          "IDA #4",
+          "Sensor 2"
+        ],
+        [
+          "IDA #4",
+          "Sensor 3"
+        ],
+        [
+          "IDA #4",
+          "Sensor 4"
+        ],
+        [
+          "IDA #4",
+          "Sensor 5"
+        ],
+        [
+          "IDA #4",
+          "Sensor 6"
+        ],
+        [
+          "IDA #4",
+          "Sensor 7"
+        ],
+        [
+          "IDA #5",
+          "Sensor 1"
+        ],
+        [
+          "IDA #5",
+          "Sensor 2"
+        ],
+        [
+          "IDA #5",
+          "Sensor 3"
+        ],
+        [
+          "IDA #5",
+          "Sensor 4"
+        ],
+        [
+          "IDA #5",
+          "Sensor 5"
+        ],
+        [
+          "IDA #5",
+          "Sensor 6"
+        ],
+        [
+          "IDA #5",
+          "Sensor 7"
+        ],
+        [
+          "IDA #6",
+          "Sensor 1"
+        ],
+        [
+          "IDA #6",
+          "Sensor 2"
+        ],
+        [
+          "IDA #6",
+          "Sensor 3"
+        ],
+        [
+          "IDA #6",
+          "Sensor 4"
+        ],
+        [
+          "IDA #6",
+          "Sensor 5"
+        ],
+        [
+          "IDA #6",
+          "Sensor 6"
+        ],
+        [
+          "IDA #6",
+          "Sensor 7"
+        ],
+        [
+          "IDA #7",
+          "Sensor 1"
+        ],
+        [
+          "IDA #7",
+          "Sensor 2"
+        ],
+        [
+          "IDA #7",
+          "Sensor 3"
+        ],
+        [
+          "IDA #7",
+          "Sensor 4"
+        ],
+        [
+          "IDA #7",
+          "Sensor 5"
+        ],
+        [
+          "IDA #7",
+          "Sensor 6"
+        ],
+        [
+          "IDA #7",
+          "Sensor 7"
+        ],
+        [
+          "IDA #8",
+          "Sensor 1"
+        ],
+        [
+          "IDA #8",
+          "Sensor 2"
+        ],
+        [
+          "IDA #8",
+          "Sensor 3"
+        ],
+        [
+          "IDA #8",
+          "Sensor 4"
+        ],
+        [
+          "IDA #8",
+          "Sensor 5"
+        ],
+        [
+          "IDA #8",
+          "Sensor 6"
+        ],
+        [
+          "IDA #8",
+          "Sensor 7"
+        ]
+      ],
+      "recordings": 1,
+      "samples_total": 3800,
+      "sample_lengths": {
+        "3800": 1
+      },
+      "channel_counts": {
+        "56": 1
+      },
+      "nonfinite_sensor_values": 0
+    },
+    "staircase": {
+      "raw_shape": [
+        99,
+        450
+      ],
+      "labels": {
+        "1": 9,
+        "2": 9,
+        "3": 9,
+        "4": 9,
+        "5": 9,
+        "6": 9,
+        "7": 9,
+        "8": 9,
+        "9": 9,
+        "10": 9,
+        "11": 9
+      },
+      "recordings": 99,
+      "samples_total": 1485,
+      "sample_lengths": {
+        "15": 99
+      },
+      "channel_counts": {
+        "30": 99
+      },
+      "nonfinite_sensor_values": 0
+    },
+    "calibration": {
+      "raw_txt_files": 419,
+      "unparsed_files": [],
+      "parsed_files": 419,
+      "recordings": 419,
+      "samples_total": 609374,
+      "sample_lengths": {
+        "1451": 2,
+        "1452": 70,
+        "1453": 31,
+        "1454": 149,
+        "1455": 49,
+        "1456": 97,
+        "1457": 14,
+        "1458": 5,
+        "1460": 1,
+        "1468": 1
+      },
+      "channel_counts": {
+        "46": 419
+      },
+      "nonfinite_sensor_values": 0
+    },
+    "fruit": {
+      "csv_files": 40,
+      "rows": 18174,
+      "objects": 69,
+      "missing_labels": 620,
+      "invalid_value_rows": 0,
+      "recordings": 276,
+      "samples_total": 18174,
+      "sample_lengths": {
+        "2": 10,
+        "5": 2,
+        "8": 1,
+        "9": 9,
+        "10": 4,
+        "11": 5,
+        "12": 25,
+        "13": 5,
+        "14": 2,
+        "15": 1,
+        "16": 1,
+        "17": 5,
+        "18": 1,
+        "20": 5,
+        "22": 3,
+        "23": 1,
+        "24": 4,
+        "25": 4,
+        "26": 8,
+        "27": 5,
+        "28": 1,
+        "29": 1,
+        "30": 1,
+        "31": 1,
+        "34": 2,
+        "35": 1,
+        "41": 3,
+        "43": 3,
+        "46": 3,
+        "51": 6,
+        "52": 3,
+        "53": 2,
+        "54": 1,
+        "55": 3,
+        "58": 3,
+        "59": 5,
+        "60": 3,
+        "61": 1,
+        "62": 5,
+        "63": 5,
+        "64": 2,
+        "65": 4,
+        "66": 5,
+        "67": 1,
+        "69": 4,
+        "71": 1,
+        "72": 1,
+        "73": 1,
+        "74": 1,
+        "80": 1,
+        "81": 3,
+        "82": 2,
+        "86": 3,
+        "93": 1,
+        "94": 3,
+        "95": 1,
+        "96": 2,
+        "97": 5,
+        "98": 3,
+        "99": 1,
+        "100": 1,
+        "101": 1,
+        "102": 2,
+        "105": 3,
+        "107": 1,
+        "108": 2,
+        "109": 1,
+        "116": 1,
+        "117": 5,
+        "120": 1,
+        "121": 2,
+        "122": 6,
+        "123": 1,
+        "124": 2,
+        "126": 1,
+        "128": 2,
+        "133": 1,
+        "134": 1,
+        "136": 1,
+        "139": 1,
+        "141": 3,
+        "142": 3,
+        "143": 3,
+        "144": 2,
+        "145": 4,
+        "146": 5,
+        "147": 4,
+        "148": 3,
+        "149": 1,
+        "150": 1,
+        "151": 1,
+        "153": 2,
+        "156": 2,
+        "157": 1,
+        "158": 1,
+        "159": 2,
+        "160": 1,
+        "162": 1,
+        "163": 1
+      },
+      "channel_counts": {
+        "1": 207,
+        "6": 69
+      },
+      "nonfinite_sensor_values": 0
+    }
+  }
+}

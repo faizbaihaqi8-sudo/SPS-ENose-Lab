@@ -1,0 +1,29 @@
+{
+  "records": 1682,
+  "feature_rows": {
+    "beef": 888,
+    "pork": 420,
+    "pork_dft": 420,
+    "mixed_explosives": 420,
+    "mixed_explosives_dft": 420,
+    "staircase": 99,
+    "calibration": 418,
+    "fruit": 673,
+    "polymer": 47,
+    "nh3_h2": 35
+  },
+  "fruit_days": 872,
+  "fruit_groups": 68,
+  "calibration_batches": {
+    "202204": 185,
+    "202112": 164,
+    "202201": 44,
+    "202205": 25
+  },
+  "calibration_cv": 164,
+  "calibration_cross_train": 149,
+  "calibration_cross_test": 140,
+  "polymer_candidates": 47,
+  "excluded": 2,
+  "python": "3.13.5"
+}
